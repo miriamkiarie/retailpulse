@@ -1,5 +1,7 @@
 # RetailPulse: are we ordering the right amount?
 
+[![ci](https://github.com/miriamkiarie/retailpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/miriamkiarie/retailpulse/actions/workflows/ci.yml)
+
 A shop buyer has to decide every week how much of each item to order. Order too little and the
 shelf is empty (lost sales, annoyed customers). Order too much and money sits in the storeroom.
 RetailPulse forecasts demand from real sales history, turns the forecast into an order-up-to
@@ -81,6 +83,29 @@ A file is refused, and moved to `data\quarantine\` with a `.reason.txt`, when it
 negative units, the same row twice, a row that contradicts one already stored (a correction needs a
 person to approve it), or a gap after the last stored day. The same file dropped twice is spotted by
 its fingerprint and filed under `accepted\duplicates\`. Nothing is ever deleted.
+
+## How changes get shipped (CI/CD)
+
+```mermaid
+flowchart LR
+  P[Push] --> C[Style, security scan,<br/>tests, known-vulnerability check]
+  C -- all pass --> B[Build the image]
+  B --> T[Start it and try it]
+  T -- main branch only --> R[(Image store,<br/>tagged with the commit)]
+  C -- any fail --> X[Stop]
+  T -- fail --> X
+```
+
+The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml). The trial run loads an empty inbox, draws the dashboard page and checks that the server answers. It holds no real data, so it proves the app starts, not that the numbers are right. The tests do that part.
+The image that was tried is the one that gets published, as `ghcr.io/miriamkiarie/retailpulse`, tagged `latest` and `sha-` plus the first
+12 characters of the commit. To go back to an older version, run the older tag. Nothing is deployed to a public website: the pipeline stops at a ready-to-run image.
+
+To run it with Docker, using your own `data` folder:
+
+    docker build -t retailpulse .
+    docker run --rm -p 127.0.0.1:8501:8501 -v "${PWD}/data:/app/data" retailpulse
+
+Then open http://127.0.0.1:8501. To load files first, add `python scripts/ingest.py` to the end of the second command.
 
 ## What was and was not run
 
