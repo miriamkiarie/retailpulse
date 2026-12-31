@@ -1,0 +1,25 @@
+[project]
+name = "retailpulse"
+version = "0.2.0"
+requires-python = ">=3.12"
+dependencies = ["numpy", "pandas", "duckdb", "pyyaml", "streamlit", "altair"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"src/retailpulse/formats.py" = ["S608"]

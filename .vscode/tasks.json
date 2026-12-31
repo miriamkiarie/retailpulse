@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "setup: create .venv and install",
+      "type": "shell",
+      "command": "uv venv --python 3.12 .venv; uv pip install --python .venv\\Scripts\\python.exe --require-hashes -r requirements-dev.lock"
+    },
+    {
+      "label": "test",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m pytest -q",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "lint and security scan",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m ruff check src tests app scripts; .venv\\Scripts\\python.exe -m bandit -q -r src app scripts"
+    },
+    {
+      "label": "ingest",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe scripts\\ingest.py"
+    },
+    {
+      "label": "build",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe scripts\\build.py"
+    },
+    {
+      "label": "dashboard",
+      "type": "shell",
+      "command": ".venv\\Scripts\\python.exe -m streamlit run app\\dashboard.py"
+    }
+  ]
+}

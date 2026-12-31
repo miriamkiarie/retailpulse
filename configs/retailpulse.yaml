@@ -1,0 +1,13 @@
+# Business assumptions. Change them, rerun scripts/build.py, and say so in your report.
+lead_days: 7          # days from placing an order to it arriving   [ASSUMPTION]
+review_days: 7        # how often the buyer orders                   [ASSUMPTION]
+service_level: 0.90   # cover demand in 9 of 10 order cycles
+history_days: 182     # half a year of history behind each forecast
+sim_days: 112         # replay the last 16 weeks
+
+m5:                   # which slice of the M5 zip to load (the full file is about 59 million rows)
+  store_id: CA_1
+  dept_id: FOODS_3
+  max_items: 200
+
+warehouse: data/warehouse/retailpulse.duckdb
